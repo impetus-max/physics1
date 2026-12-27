@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<!--
+==============================================================================
+ 물리학 시작 페이지: 고치기 전에 여기부터 읽으세요
+==============================================================================
+ 이 안내와 코드 속 설명은 학생 화면에 나타나지 않지만, 저장소가 공개라서 누구나 볼 수 있습니다.
+ 정답, 교사용 화면, 시트 주소는 이 저장소에 올리지 않습니다.
+
+ [주소] https://impetus-max.github.io/physics1/
+ [하는 일] 소단원이나 탐구활동을 누르면 앱스 스크립트 웹앱이 열립니다. 수업 웹앱과 학생 기록은 이 저장소에 없습니다.
+ [고칠 곳]
+  배포 주소                        = APP_URL. 앱스 스크립트를 배포한 뒤 /exec로 끝나는 주소를 APP_URL 따옴표 안에 넣으면 모든 단추가 열립니다. 비어 있는 동안에는 이름만 보이고 눌리지 않습니다.
+  소단원이나 탐구활동을 더할 때    = UNITS. ready가 true이면 눌러서 열 수 있고, false이면 '준비 중'으로 보입니다.
+  단원 아이콘                      = UNITS의 logo
+  색과 글자 크기                   = 아래 style
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>물리학</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23b8532f'/%3E%3Cpath d='M4 6l4 12 4-9 4 9 4-12' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. 디자인 ===== 색은 소단원 웹앱의 style.css와 같습니다. */
+:root {
+  color-scheme: light;
+  --bg: #f5f3ec; --card: #fff; --soft: #efece3; --ink: #1f1e1b; --text: #3d3a33; --sub: #6b655a;
+  --line: #e6e1d5; --accent: #b8532f; --accent-ink: #9a4325; --accent-soft: #f7e7df;
+  --serif: "Noto Serif KR", Georgia, serif; --num: "Inter", "Pretendard Variable", Pretendard, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text); word-break: keep-all; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(1200px 600px at 100% -10%, #f9ece3 0%, transparent 60%), radial-gradient(900px 500px at -10% 110%, #eef0e6 0%, transparent 55%), var(--bg);
+  background-attachment: fixed;
+  font: 450 17px/1.5 "Pretendard Variable", Pretendard, "Noto Sans KR", system-ui, sans-serif;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 30px 24px 40px; }
+h1 { margin: 0 0 22px; font: 700 34px/1.3 var(--serif); color: var(--ink); letter-spacing: -.01em; }
+/* 단원 카드: 넓은 화면은 세 칸, 좁은 화면은 한 칸 */
+.units { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: start; }
+.unit { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 14px 14px; box-shadow: 0 1px 2px rgb(31 30 27/.05), 0 8px 24px -12px rgb(31 30 27/.16); }
+.head { display: flex; align-items: center; gap: 12px; padding: 0 6px 14px; }
+.logo { width: 46px; height: 46px; flex: none; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, #c86a45, #9a4325); }
+.logo svg { width: 32px; height: 32px; }
+h2 { flex: 1; margin: 0; font: 700 20px/1.35 var(--serif); color: var(--ink); }
+.soon, .les .soon { flex: none; font-size: 13px; font-weight: 600; color: var(--sub); background: var(--soft); border-radius: 8px; padding: 3px 9px; }
+ul { list-style: none; margin: 0; padding: 0; }
+.unit > ul > li { border-top: 1px solid var(--line); padding: 6px 0; }
+/* 소단원 줄 */
+.les { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px; border-radius: 12px; color: var(--ink); font-weight: 650; font-size: 18px; text-decoration: none; }
+.les b { flex: none; width: 36px; font: 700 17px/1 var(--num); color: var(--accent-ink); }
+.les span { flex: 1; }
+a.les::after { content: ''; flex: none; width: 9px; height: 9px; margin-right: 6px; border: solid var(--accent); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+/* 탐구활동 줄: 소단원 이름과 같은 자리에서 시작합니다. */
+.lab { display: block; min-height: 44px; margin-left: 48px; padding: 6px 8px; border-radius: 10px; color: var(--text); font-size: 15px; line-height: 1.45; text-decoration: none; }
+.lab small { display: block; font-size: 13px; font-weight: 600; color: var(--accent-ink); }
+a:hover, a:active { background: var(--accent-soft); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: -1px; }
+/* 아직 열리지 않는 소단원 */
+.off, .off b { color: var(--sub); font-weight: 500; }
+@media (max-width: 940px) { .units { grid-template-columns: 1fr; max-width: 640px; margin: 0 auto; } h1 { max-width: 640px; margin-inline: auto; } }
+@media (max-width: 480px) { .wrap { padding: 22px 14px 30px; } h1 { font-size: 28px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>물리학</h1>
+<div class="units" id="units"></div>
+</main>
+<script>
+/* ===== 2. 배포 주소 ===== 뒤에 ?page=번호를 붙여 엽니다. 주소는 이 한 줄만 고치면 됩니다. */
+const APP_URL = '';
+/* ===== 3. 단원과 소단원 ===== page: 주소의 번호 / no와 name: 화면에 보이는 번호와 이름 / ready: 웹앱이 있으면 true / labs: 탐구활동 */
+const UNITS = [
+ {
+  "title": "Ⅰ. 힘과 에너지",
+  "logo": "<div class=\"logo\" role=\"img\" aria-label=\"힘이 한 일 W\"><svg viewBox=\"0 0 24 24\"><path d=\"M3.8 3.4 7.9 14.4 12 5.6l4.1 8.8 4.1-11\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M3.8 19.8h15.6M16.4 17l3.6 2.8-3.6 2.8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></div>",
+  "lessons": [
+   {
+    "page": "11",
+    "no": "1-1",
+    "name": "평형과 안정성",
+    "ready": true,
+    "labs": []
+   },
+   {
+    "page": "12",
+    "no": "1-2",
+    "name": "등가속도 운동",
+    "ready": true,
+    "labs": [
+     {
+      "page": "1201",
+      "no": "탐구활동 1",
+      "name": "수레의 등가속도 운동 분석하기"
+     }
+    ]
+   },
+   {
+    "page": "13",
+    "no": "1-3",
+    "name": "힘의 상호작용",
+    "ready": true,
+    "labs": [
+     {
+      "page": "1301",
+      "no": "탐구활동 1",
+      "name": "일차원 충돌에서 운동량 보존 확인하기"
+     }
+    ]
+   },
+   {
+    "page": "14",
+    "no": "1-4",
+    "name": "역학적 에너지 보존",
+    "ready": true,
+    "labs": [
+     {
+      "page": "1401",
+      "no": "탐구활동 1",
+      "name": "용수철의 탄성력 알아보기"
+     }
+    ]
+   },
+   {
+    "page": "15",
+    "no": "1-5",
+    "name": "열에너지와 에너지 보존",
+    "ready": true,
+    "labs": []
+   },
+   {
+    "page": "16",
+    "no": "1-6",
+    "name": "열기관과 열효율",
+    "ready": true,
+    "labs": [
+     {
+      "page": "1601",
+      "no": "탐구활동 1",
+      "name": "스털링 기관의 원리 알아보기"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Ⅱ. 전기와 자기",
+  "logo": "<div class=\"logo\" role=\"img\" aria-label=\"전기장 E와 자기장 B\"><svg viewBox=\"0 0 24 24\"><path d=\"M10 4.6H3.6v14.8H10M3.6 12h5.4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14 4.6v14.8h3.3a4 4 0 0 0 0-7.7H14h2.7a3.55 3.55 0 0 0 0-7.1Z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></div>",
+  "lessons": [
+   {
+    "page": "21",
+    "no": "2-1",
+    "name": "전기장과 전기력",
+    "ready": true,
+    "labs": []
+   },
+   {
+    "page": "22",
+    "no": "2-2",
+    "name": "소비 전력",
+    "ready": true,
+    "labs": [
+     {
+      "page": "2201",
+      "no": "탐구활동 1",
+      "name": "저항의 직렬연결과 병렬연결에서 전류와 전압 측정하여 비교하기"
+     }
+    ]
+   },
+   {
+    "page": "23",
+    "no": "2-3",
+    "name": "축전기의 원리와 이용",
+    "ready": true,
+    "labs": []
+   },
+   {
+    "page": "24",
+    "no": "2-4",
+    "name": "물질의 자성",
+    "ready": true,
+    "labs": []
+   },
+   {
+    "page": "25",
+    "no": "2-5",
+    "name": "전류의 자기 작용",
+    "ready": true,
+    "labs": [
+     {
+      "page": "2501",
+      "no": "탐구활동 1",
+      "name": "스피커를 공학적으로 설계하고 제작하기"
+     }
+    ]
+   },
+   {
+    "page": "26",
+    "no": "2-6",
+    "name": "전자기 유도",
+    "ready": true,
+    "labs": [
+     {
+      "page": "2601",
+      "no": "탐구활동 1",
+      "name": "전자기 유도 현상을 이용한 무선 충전기 만들기"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Ⅲ. 빛과 물질",
+  "logo": "<div class=\"logo\" role=\"img\" aria-label=\"광자의 에너지 hf\"><svg viewBox=\"0 0 24 24\"><path d=\"M5.6 3.6 2.8 19.4M4 12.6c1.5-2.7 3-3.9 4.7-3.9 1.9 0 2.5 1.3 2.100 3.3l-1.3 7.400\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21.6 4.7c-2.9-1.7-4.6-.5-5.100 2.2l-2.3 12.7M13.3 10.2h6.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></div>",
+  "lessons": [
+   {
+    "page": "31",
+    "no": "3-1",
+    "name": "빛의 중첩과 간섭",
+    "ready": true,
+    "labs": [
+     {
+      "page": "3101",
+      "no": "탐구활동 1",
+      "name": "이중 슬릿에 의한 빛의 간섭 관찰하기"
+     }
+    ]
+   },
+   {
+    "page": "32",
+    "no": "3-2",
+    "name": "빛의 굴절",
+    "ready": true,
+    "labs": [
+     {
+      "page": "3201",
+      "no": "탐구활동 1",
+      "name": "볼록 렌즈에 의한 실상을 관찰하여 초점 거리와 상의 위치 찾기"
+     }
+    ]
+   },
+   {
+    "page": "33",
+    "no": "3-3",
+    "name": "빛과 물질의 이중성",
+    "ready": true,
+    "labs": []
+   },
+   {
+    "page": "34",
+    "no": "3-4",
+    "name": "스펙트럼과 에너지 준위",
+    "ready": true,
+    "labs": [
+     {
+      "page": "3401",
+      "no": "탐구활동 1",
+      "name": "원자에서 방출하는 빛의 스펙트럼 관찰하기"
+     }
+    ]
+   },
+   {
+    "page": "35",
+    "no": "3-5",
+    "name": "에너지띠와 반도체",
+    "ready": true,
+    "labs": [
+     {
+      "page": "3501",
+      "no": "탐구활동 1",
+      "name": "다이오드의 특성 관찰하기"
+     }
+    ]
+   },
+   {
+    "page": "36",
+    "no": "3-6",
+    "name": "특수 상대성 이론",
+    "ready": true,
+    "labs": []
+   }
+  ]
+ }
+];
+/* ===== 4. 화면 만들기 ===== 같은 탭에서 엽니다. APP_URL이 비어 있으면 누를 수 없는 이름으로 보입니다. */
+const link = (page, cls, inner) => APP_URL ? `<a class="${cls}" href="${APP_URL}?page=${page}">${inner}</a>` : `<div class="${cls}">${inner}</div>`;
+document.getElementById('units').innerHTML = UNITS.map(u => {
+  const none = u.lessons.every(l => !l.ready), soon = '<span class="soon">준비 중</span>';
+  return `<section class="unit"><div class="head">${u.logo}<h2>${u.title}</h2>${none ? soon : ''}</div><ul>` + u.lessons.map(l => {
+    const inner = `<b>${l.no}</b><span>${l.name}</span>`;
+    return '<li>' + (l.ready ? link(l.page, 'les', inner) : `<div class="les off">${inner}${none ? '' : soon}</div>`) +
+      l.labs.map(b => link(b.page, 'lab', `<small>${b.no}</small>${b.name}`)).join('') + '</li>';
+  }).join('') + '</ul></section>';
+}).join('');
+</script>
+</body>
+</html>
