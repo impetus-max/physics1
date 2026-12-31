@@ -79,7 +79,7 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: -1px; }
 <script>
 /* ===== 2. 배포 주소 ===== 뒤에 ?page=번호를 붙여 엽니다. 주소는 이 한 줄만 고치면 됩니다. */
 const APP_URL = 'https://script.google.com/a/macros/senedu.kr/s/AKfycbzRdbRk1rIABD8f7DT-Su7tXMSfNznsr6te5OC5jiugQ8-2EMpK8Ykl1ouVrLoQSmTwBg/exec';
-/* ===== 3. 단원과 소단원 ===== page: 주소의 번호 / no와 name: 화면에 보이는 번호와 이름 / ready: 웹앱이 있으면 true / labs: 탐구활동 / deep: 심화활동(소단원 제목 아래, 탐구활동 뒤에 나옴) */
+/* ===== 3. 단원과 소단원 ===== page: 주소의 번호 / no와 name: 화면에 보이는 번호와 이름 / ready: 웹앱이 있으면 true / labs: 탐구활동 / deep: 심화활동(소단원 제목 아래, 탐구활동 뒤에 나옴) / end: 단원 끝 진로 탐색과 창의적 탐구(단원의 마지막 줄) */
 const UNITS = [
  {
   "title": "Ⅰ. 힘과 에너지",
@@ -193,6 +193,13 @@ const UNITS = [
      }
     ]
    }
+  ],
+  "end": [
+   {
+    "page": "18",
+    "no": "1단원",
+    "name": "진로 탐색과 창의적 탐구"
+   }
   ]
  },
  {
@@ -264,6 +271,13 @@ const UNITS = [
      }
     ],
     "deep": []
+   }
+  ],
+  "end": [
+   {
+    "page": "28",
+    "no": "2단원",
+    "name": "진로 탐색과 창의적 탐구"
    }
   ]
  },
@@ -343,6 +357,13 @@ const UNITS = [
     "labs": [],
     "deep": []
    }
+  ],
+  "end": [
+   {
+    "page": "38",
+    "no": "3단원",
+    "name": "진로 탐색과 창의적 탐구"
+   }
   ]
  }
 ];
@@ -354,7 +375,7 @@ document.getElementById('units').innerHTML = UNITS.map(u => {
     const inner = `<b>${l.no}</b><span>${l.name}</span>`;
     return '<li>' + (l.ready ? link(l.page, 'les', inner) : `<div class="les off">${inner}${none ? '' : soon}</div>`) +
       l.labs.concat(l.deep || []).map(b => link(b.page, 'lab', `<small>${b.no}</small>${b.name}`)).join('') + '</li>';
-  }).join('') + '</ul></section>';
+  }).join('') + (u.end || []).map(e => '<li>' + link(e.page, 'les', `<b>${e.no}</b><span>${e.name}</span>`) + '</li>').join('') + '</ul></section>';
 }).join('');
 </script>
 </body>
